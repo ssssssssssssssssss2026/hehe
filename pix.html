@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pagamento PIX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  
+  <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '864689236071773');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=864689236071773&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16px;
+      color: #212529;
+      background: #F0F2F5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 339px;
+      padding: 30px 24px 24px;
+      text-align: center;
+    }
+
+    /* ---- Ícone coração com batida ---- */
+    .icon-heart {
+      margin-bottom: 16px;
+    }
+    .icon-heart svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* ---- Título ---- */
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 25px;
+      line-height: 1.4;
+    }
+
+    /* ---- Valor ---- */
+    .value-line {
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    .value-line .amount {
+      color: #00c853;
+      font-weight: 700;
+    }
+
+    /* ---- Instrução QR ---- */
+    .qr-instruction {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* ---- QR Code ---- */
+    .qr-wrapper {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-wrapper img {
+      width: 160px;
+      height: 160px;
+      padding: 5px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ---- Loading spinner ---- */
+    .qr-loading {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e0e0e0;
+      border-top: 4px solid #00c853;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ---- Divisor "ou" ---- */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e0e0e0;
+    }
+    .divider span {
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    /* ---- Campo código PIX ---- */
+    .pix-code-box {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #555;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      text-align: left;
+      word-break: break-all;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---- Botão COPIAR ---- */
+    .btn-copy {
+      width: 100%;
+      padding: 12px;
+      background: #00c853;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .btn-copy:hover { background: #00b348; }
+    .btn-copy:active { background: #009e3c; }
+    .btn-copy svg { width: 16px; height: 16px; }
+    .btn-copy:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* ---- Erro ---- */
+    .error-msg {
+      color: #d32f2f;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* ---- Como pagar ---- */
+    .how-to-pay {
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 16px 14px;
+      text-align: left;
+    }
+    .how-to-pay-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .step {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #555555;
+      line-height: 1.5;
+      align-items: flex-start;
+    }
+    .step:last-child { margin-bottom: 0; }
+    .step-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+    }
+    .step-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .back-link {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .back-link a {
+      color: #00c853;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* ---- Status de pagamento ---- */
+    .payment-status {
+      display: none;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: #2e7d32;
+      font-weight: 600;
+    }
+  </style>
+
+  <!-- Utmify UTMs Script -->
+  <script
+    src="https://cdn.utmify.com.br/scripts/utms/latest.js"
+    async
+    defer
+  ></script>
+
+  <!-- Utmify Pixel Script -->
+  <script>
+    window.pixelId = "699a2723e5cbbbd65d89526b";
+    var a = document.createElement("script");
+    a.setAttribute("async", "");
+    a.setAttribute("defer", "");
+    a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+    document.head.appendChild(a);
+  </script>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Ícone coração com batida cardíaca SVG -->
+  <div class="icon-heart">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 42s-18-10.2-18-22.8C6 12.36 11.16 8 17.4 8c3.72 0 5.88 2.04 6.6 3.12C24.72 10.04 26.88 8 30.6 8 36.84 8 42 12.36 42 19.2 42 31.8 24 42 24 42z" fill="#37474f"/>
+      <polyline points="8,24 16,24 19,18 22,30 25,20 28,24 40,24" stroke="#00c853" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="card-title">Você está salvando uma vida ❤️</div>
+  <div class="card-subtitle">Finalize o pagamento abaixo para confirmar sua doação.</div>
+
+  <div class="value-line">Valor total: <span class="amount" id="displayValue">R$ 0,00</span></div>
+
+  <div class="qr-instruction">Escaneie o QR Code ou copie o código Pix abaixo para finalizar o pagamento.</div>
+
+  <div class="qr-wrapper" id="qrWrapper">
+    <div class="qr-loading" id="qrLoading">
+      <div class="spinner"></div>
+    </div>
+    <img id="qrCode" src="" alt="QR Code PIX" style="display:none;">
+  </div>
+
+  <div class="payment-status" id="paymentStatus">
+    ✅ Pagamento confirmado! Obrigado pela sua doação.
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="divider"><span>ou</span></div>
+
+  <div class="pix-code-box" id="pixCode">Gerando código PIX...</div>
+
+  <button class="btn-copy" id="copyBtn" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+      <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+    </svg>
+    COPIAR
+  </button>
+
+  <div class="how-to-pay">
+    <div class="how-to-pay-title">Como pagar?</div>
+    <div class="step">
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1e88e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+          <line x1="12" y1="18" x2="12.01" y2="18"/>
+        </svg>
+      </div>
+      <div>Escaneie o QR Code ou copie e cole o código Pix em seu app bancário ou carteira digital.</div>
+    </div>
+    <div class="step">
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" fill="#00c853"/>
+          <path d="M8 12.5l2.5 2.5 5-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>Seu pagamento será aprovado em alguns instantes.</div>
+    </div>
+  </div>
+
+  <div class="back-link">
+    <a href="/">← Voltar</a>
+  </div>
+
+</div>
+
+<script>
+  const pixCodeEl = document.getElementById('pixCode');
+  const copyBtn = document.getElementById('copyBtn');
+  const displayValue = document.getElementById('displayValue');
+  const qrCodeImg = document.getElementById('qrCode');
+  const qrLoading = document.getElementById('qrLoading');
+  const errorMsg = document.getElementById('errorMsg');
+  const paymentStatus = document.getElementById('paymentStatus');
+
+  // Pegar valor da URL
+  const params = new URLSearchParams(window.location.search);
+  const value = parseFloat(params.get('value')) || 0;
+
+  let realPixCode = '';
+  let currentTransactionId = '';
+  let purchaseFired = false;
+
+  function formatCurrency(val) {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+  }
+
+  // ─── Ler cookies do Facebook Pixel (_fbp e _fbc) ──────────────────────────
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return match ? decodeURIComponent(match[2]) : null;
+  }
+
+  function getFbp() {
+    // 1. Cookie _fbp (mais confiável)
+    const fbpCookie = getCookie('_fbp');
+    if (fbpCookie) return fbpCookie;
+    // 2. URL atual (passado pelo redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    const fbpFromUrl = urlParams.get('fbp');
+    if (fbpFromUrl) return fbpFromUrl;
+    // 3. localStorage
+    try {
+      const stored = localStorage.getItem('vakinha_utms');
+      if (stored) {
+        const data = JSON.parse(stored);
+        if (data.fbp) return data.fbp;
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  function getFbc() {
+    // 1. Primeiro tenta o cookie _fbc (mais confiável)
+    let fbc = getCookie('_fbc');
+    if (fbc) return fbc;
+    // 2. Tenta da URL atual (passado pelo redirect do index.html)
+    const urlParams = new URLSearchParams(window.location.search);
+    const fbcFromUrl = urlParams.get('fbc');
+    if (fbcFromUrl) return fbcFromUrl;
+    const fbclidFromUrl = urlParams.get('fbclid');
+    if (fbclidFromUrl) return 'fb.1.' + Date.now() + '.' + fbclidFromUrl;
+    // 3. Tenta do localStorage
+    try {
+      const stored = localStorage.getItem('vakinha_utms');
+      if (stored) {
+        const data = JSON.parse(stored);
+        if (data.fbc) return data.fbc;
+        if (data.fbclid) return 'fb.1.' + Date.now() + '.' + data.fbclid;
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  // Gerar event_id único para deduplicação browser/server
+  function generateEventId(prefix) {
+    return prefix + '_' + Math.random().toString(36).substr(2, 16) + '_' + Date.now();
+  }
+
+  // Recuperar UTMs: prioriza URL atual (passada pelo index.html), depois localStorage
+  function getTrackingParams() {
+    var result = {
+      src: null, sck: null,
+      utm_source: null, utm_campaign: null,
+      utm_medium: null, utm_content: null, utm_term: null
+    };
+
+    // 1. Tentar ler do localStorage
+    try {
+      const stored = localStorage.getItem('vakinha_utms');
+      if (stored) {
+        const data = JSON.parse(stored);
+        if (data.src)          result.src          = data.src;
+        if (data.sck)          result.sck          = data.sck;
+        if (data.utm_source)   result.utm_source   = data.utm_source;
+        if (data.utm_campaign) result.utm_campaign = data.utm_campaign;
+        if (data.utm_medium)   result.utm_medium   = data.utm_medium;
+        if (data.utm_content)  result.utm_content  = data.utm_content;
+        if (data.utm_term)     result.utm_term     = data.utm_term;
+      }
+    } catch (e) {
+      console.warn('Erro ao ler UTMs do localStorage:', e);
+    }
+
+    // 2. URL atual tem prioridade (passada pelo index.html no redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlKeys = ['src','sck','utm_source','utm_campaign','utm_medium','utm_content','utm_term'];
+    urlKeys.forEach(function(k) {
+      if (urlParams.has(k) && urlParams.get(k)) {
+        result[k] = urlParams.get(k);
+      }
+    });
+
+    // 3. Atualizar localStorage com dados mais recentes (merge)
+    try {
+      const hasAny = Object.values(result).some(v => v !== null);
+      if (hasAny) {
+        localStorage.setItem('vakinha_utms', JSON.stringify(result));
+      }
+    } catch(e) {}
+
+    return result;
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.style.display = 'block';
+    pixCodeEl.textContent = 'Erro ao gerar PIX.';
+    qrLoading.style.display = 'none';
+  }
+
+  // Exibir valor imediatamente
+  displayValue.textContent = formatCurrency(value);
+
+  if (value <= 0) {
+    showError('Valor inválido. Volte e insira um valor de doação.');
+  } else {
+    // Chamar backend para gerar PIX real
+    const trackingParams = getTrackingParams();
+    const eventId = generateEventId('ic');
+    const fbpValue = getFbp();
+    const fbcValue = getFbc();
+
+    fetch('/api/gerar-pix.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: value,
+        trackingParams: trackingParams,
+        fbp: fbpValue,
+        fbc: fbcValue,
+        event_id: eventId,
+        source_url: window.location.href
+      })
+    })
+    .then(res => {
+      if (!res.ok) {
+        return res.json().then(data => { throw new Error(data.message || data.error || 'Erro na API'); });
+      }
+      return res.json();
+    })
+    .then(data => {
+      if (data.error) {
+        showError('Erro ao gerar PIX: ' + (data.message || data.error));
+        console.error('Erro PixUp:', data);
+        return;
+      }
+
+      realPixCode = data.qrcode;
+      currentTransactionId = data.transactionId;
+
+      // Esconder loading e mostrar QR Code
+      qrLoading.style.display = 'none';
+      qrCodeImg.style.display = 'block';
+
+      // Exibir código PIX truncado
+      if (realPixCode && realPixCode.length > 50) {
+        pixCodeEl.textContent = realPixCode.substring(0, 45) + '...';
+      } else {
+        pixCodeEl.textContent = realPixCode || 'Código não disponível';
+      }
+
+      // Exibir QR Code real gerado pelo backend
+      qrCodeImg.src = data.qrImageUrl;
+
+      // Habilitar botão de copiar
+      copyBtn.disabled = false;
+
+      // ─── Disparar InitiateCheckout no Pixel do browser (deduplicação com server) ───
+      if (typeof fbq === 'function') {
+        fbq('track', 'InitiateCheckout', {
+          value: value,
+          currency: 'BRL',
+          content_ids: ['DOACAO-ANGOLA-001'],
+          content_type: 'product',
+          content_name: 'Doação Humanitária Angola',
+          order_id: data.transactionId || data.externalId
+        }, { eventID: data.eventId || eventId });
+      }
+
+      // Iniciar polling de status do pagamento
+      if (currentTransactionId) {
+        startStatusPolling(currentTransactionId);
+      }
+    })
+    .catch(err => {
+      showError('Erro ao gerar PIX. Tente novamente.');
+      console.error('Erro:', err);
+    });
+  }
+
+  // Polling para verificar status do pagamento
+  function startStatusPolling(transactionId) {
+    let attempts = 0;
+    const maxAttempts = 120; // 10 minutos (a cada 5 segundos)
+
+    const interval = setInterval(() => {
+      attempts++;
+      if (attempts > maxAttempts) {
+        clearInterval(interval);
+        return;
+      }
+
+      fetch('/api/status.php?transactionId=' + transactionId)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'PAID') {
+            clearInterval(interval);
+            paymentStatus.style.display = 'block';
+            paymentStatus.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // ─── Disparar Purchase no Pixel do browser (deduplicação com server) ───
+            if (!purchaseFired && typeof fbq === 'function') {
+              purchaseFired = true;
+              fbq('track', 'Purchase', {
+                value: value,
+                currency: 'BRL',
+                content_ids: ['DOACAO-ANGOLA-001'],
+                content_type: 'product',
+                content_name: 'Doação Humanitária Angola',
+                order_id: transactionId
+              }, { eventID: data.purchaseEventId || ('pur_browser_' + Date.now()) });
+            }
+          }
+        })
+        .catch(() => {});
+    }, 5000);
+  }
+
+  // Copiar código PIX real
+  copyBtn.addEventListener('click', () => {
+    if (!realPixCode) return;
+    navigator.clipboard.writeText(realPixCode).then(() => {
+      copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg> COPIADO!';
+      copyBtn.style.background = '#009e3c';
+      setTimeout(() => {
+        copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> COPIAR';
+        copyBtn.style.background = '#00c853';
+      }, 2000);
+    }).catch(() => {
+      // Fallback para browsers que não suportam clipboard API
+      const el = document.createElement('textarea');
+      el.value = realPixCode;
+      el.style.position = 'fixed';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg> COPIADO!';
+      copyBtn.style.background = '#009e3c';
+      setTimeout(() => {
+        copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> COPIAR';
+        copyBtn.style.background = '#00c853';
+      }, 2000);
+    });
+  });
+</script>
+
+</body>
+</html>
